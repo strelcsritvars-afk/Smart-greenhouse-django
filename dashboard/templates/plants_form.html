@@ -1,16 +1,26 @@
 {% extends "base.html" %}
 
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title }} | Verdant Greenhouse{% endblock %}
 
 {% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">Greenhouse workspace</div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-description">Enter the details below, then save your changes.</p>
+  </div>
+</section>
 
-<h1>{{ title }}</h1>
-
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save</button>
-  <a href="{% url cancel_url %}">Cancel</a>
-</form>
-
+<section class="panel form-card">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="page-actions mt-4">
+      <button class="btn btn-primary" type="submit">
+        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Save
+      </button>
+      <a class="btn btn-outline-secondary" href="{% url cancel_url %}">Cancel</a>
+    </div>
+  </form>
+</section>
 {% endblock %}

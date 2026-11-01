@@ -1,55 +1,87 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard Smart Greenhouse{% endblock %}
+{% block title %}Overview | Verdant Greenhouse{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-2 border-bottom">
-  <h1 class="h2">Dashboard</h1>
-  <div class="btn-toolbar mb-2 mb-md-0">
-    <div class="btn-group me-2">
-      <button type="button" class="btn btn-sm btn-outline-secondary">Share</button>
-      <button type="button" class="btn btn-sm btn-outline-secondary">Export</button>
-    </div>
-    <div class="dropdown">
-      <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
-              type="button"
-              data-bs-toggle="dropdown">
-        {% if selected_period == "day" %}
-          Today
-        {% elif selected_period == "week" %}
-          This week
-        {% elif selected_period == "month" %}
-          This month
-        {% else %}
-          All
-        {% endif %}
-      </button>
-      <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="?period=day">Today</a></li>
-        <li><a class="dropdown-item" href="?period=week">This week</a></li>
-        <li><a class="dropdown-item" href="?period=month">This month</a></li>
-        <li><a class="dropdown-item" href="?period=all">All</a></li>
-      </ul>
-    </div>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">Your growing space</div>
+    <h1 class="page-title">Overview</h1>
+    <p class="page-description">A fresh look at your greenhouse conditions.</p>
   </div>
-</div>
-
-<nav class="navbar navbar-expand border-bottom">
-  <div class="container-fluid d-flex align-items-center gap-2 mb-2">
-    <button type="button" class="btn btn-sm btn-outline-secondary">ESP1</button>
+  <div class="dropdown">
+    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+            aria-expanded="false">
+      <i class="bi bi-calendar3 me-2" aria-hidden="true"></i>
+      {% if selected_period == "day" %}
+        Today
+      {% elif selected_period == "week" %}
+        This week
+      {% elif selected_period == "month" %}
+        This month
+      {% else %}
+        All time
+      {% endif %}
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><a class="dropdown-item" href="?period=day">Today</a></li>
+      <li><a class="dropdown-item" href="?period=week">This week</a></li>
+      <li><a class="dropdown-item" href="?period=month">This month</a></li>
+      <li><a class="dropdown-item" href="?period=all">All time</a></li>
+    </ul>
   </div>
-</nav>
+</section>
 
-<div class="container-fluid">
-  <canvas class="my-4 w-100" id="myChart" width="900" height="380"></canvas>
-  {{ readings|json_script:"sensor-data" }}
+<section class="metric-grid" aria-label="Latest greenhouse readings">
+  <article class="metric-card">
+    <div class="metric-label"><i class="bi bi-droplet" aria-hidden="true"></i> Air humidity</div>
+    <div class="metric-value">
+      {% if air_humidity != None %}{{ air_humidity }}<span class="metric-unit">%</span>{% else %}—{% endif %}
+    </div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-label"><i class="bi bi-thermometer-half" aria-hidden="true"></i> Air temperature</div>
+    <div class="metric-value">
+      {% if air_temperature != None %}{{ air_temperature }}<span class="metric-unit">°C</span>{% else %}—{% endif %}
+    </div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-label"><i class="bi bi-moisture" aria-hidden="true"></i> Soil humidity</div>
+    <div class="metric-value">
+      {% if soil_humidity != None %}{{ soil_humidity }}<span class="metric-unit">%</span>{% else %}—{% endif %}
+    </div>
+  </article>
+</section>
 
-  <h2>Readings</h2>
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Climate trends</h2>
+      <p class="panel-subtitle">Air humidity over the selected period</p>
+    </div>
+    <span class="badge badge-soft rounded-pill">
+      <i class="bi bi-activity me-1" aria-hidden="true"></i> Live data
+    </span>
+  </div>
+  <div class="panel-body chart-wrap">
+    <canvas id="myChart" aria-label="Air humidity chart" role="img"></canvas>
+    {{ readings|json_script:"sensor-data" }}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Sensor readings</h2>
+      <p class="panel-subtitle">Recent measurements from your controllers</p>
+    </div>
+    <span class="small text-secondary">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  </div>
   <div class="table-responsive">
-    <table class="table table-striped table-sm">
+    <table class="table table-hover">
       <thead>
         <tr>
-          <th scope="col">Time</th>
+          <th scope="col">Recorded</th>
           <th scope="col">Air humidity</th>
           <th scope="col">Temperature</th>
           <th scope="col">Soil humidity</th>
@@ -59,43 +91,43 @@
         {% for reading in page_readings %}
           <tr>
             <td>{{ reading.timestamp }}</td>
-            <td>{{ reading.air_humidity }}</td>
-            <td>{{ reading.air_temperature }}</td>
-            <td>{{ reading.soil_humidity }}</td>
+            <td>{{ reading.air_humidity }}%</td>
+            <td>{{ reading.air_temperature }}°C</td>
+            <td>{{ reading.soil_humidity }}%</td>
           </tr>
         {% empty %}
           <tr>
-            <td colspan="4">No readings available.</td>
+            <td colspan="4">
+              <div class="empty-state">
+                <i class="bi bi-sun" aria-hidden="true"></i>
+                No readings for this period yet.
+              </div>
+            </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
+  </div>
 
-    <nav aria-label="Pages">
+  {% if page_obj.has_previous or page_obj.has_next %}
+    <nav aria-label="Reading pages">
       <ul class="pagination">
         {% if page_obj.has_previous %}
           <li class="page-item">
             <a class="page-link" href="?period={{ selected_period }}&page={{ page_obj.previous_page_number }}">
-              Previous
+              <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Previous
             </a>
           </li>
         {% endif %}
-
-        <li class="page-item active">
-          <span class="page-link">
-            Page {{ page_obj.number }} out of {{ page_obj.paginator.num_pages }}
-          </span>
-        </li>
-
         {% if page_obj.has_next %}
-          <li class="page-item">
+          <li class="page-item ms-auto">
             <a class="page-link" href="?period={{ selected_period }}&page={{ page_obj.next_page_number }}">
-              Next
+              Next<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
             </a>
           </li>
         {% endif %}
       </ul>
     </nav>
-  </div>
-</div>
+  {% endif %}
+</section>
 {% endblock %}

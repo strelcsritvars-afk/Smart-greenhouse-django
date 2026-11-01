@@ -1,86 +1,99 @@
 {% extends "base.html" %}
 
-{% block title %} title {% endblock %}
+{% block title %}Plants | Verdant Greenhouse{% endblock %}
 
 {% block content %}
-
-<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-2 border-bottom">
-  <h1 class="h2">Plants</h1>
-  <div class="btn-toolbar mb-2 mb-md-0">
-    <div class="btn-group me-2">
-      <button type="button" class="btn btn-sm btn-outline-secondary">Share</button>
-      <button type="button" class="btn btn-sm btn-outline-secondary">Export</button>
-    </div>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">Care and collection</div>
+    <h1 class="page-title">Your plants</h1>
+    <p class="page-description">Keep track of each plant and its care routine.</p>
   </div>
-</div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'plant_add' %}">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add plant
+    </a>
+    <a class="btn btn-outline-secondary" href="?edit={% if edit_mode %}0{% else %}1{% endif %}"
+       aria-label="{% if edit_mode %}Turn off{% else %}Turn on{% endif %} plant editing"
+       title="{% if edit_mode %}Done editing{% else %}Edit plants{% endif %}">
+      <i class="bi {% if edit_mode %}bi-check2{% else %}bi-pencil{% endif %}" aria-hidden="true"></i>
+      <span class="d-none d-sm-inline ms-1">{% if edit_mode %}Done{% else %}Edit{% endif %}</span>
+    </a>
+  </div>
+</section>
 
-<a class="btn btn-primary" href="{% url 'plant_add' %}">Add plant</a>
-<a class="btn btn-outline-secondary"
-   href="?edit={% if edit_mode %}0{% else %}1{% endif %}"
-   aria-label="Toggle edit mode">✏</a>
-
-   <table class="table plant-table">
-        <colgroup>
-            <col style="width: 25%;">
-            <col style="width: 20%;">
-            <col style="width: 25%;">
-            <col style="width: 20%;">
-            {% if edit_mode %}
-            <col style="width: 10%;">
-            {% endif %}
-        </colgroup>
-  <thead>
-    <tr>
-      <th>Plant</th>
-      <th>Last watered</th>
-      <th>Watering interval (days)</th>
-      <th>Sensor</th>
-      {% if edit_mode %}<th>Actions</th>{% endif %}
-    </tr>
-  </thead>
-  <tbody>
-    {% for plant in plants %}
-      <tr>
-        <td>
-          <details class="plant-details">
-            <summary>{{ plant.name }}</summary>
-            <p class="mb-0 mt-2">
-              {{plant.notes|default:"No notes"|linebreaksbr}}
-            </p>
-          </details>
-        </td>
-        <td>{{ plant.last_watered|default:"—" }}</td>
-        <td>{{ plant.watering_interval }}</td>
-        <td>{{ plant.device|default:"Not assigned" }}</td>
-
-        {% if edit_mode %}
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Plant collection</h2>
+      <p class="panel-subtitle">Select a plant name to expand its notes.</p>
+    </div>
+    <span class="badge badge-soft rounded-pill">
+      <i class="bi bi-flower2 me-1" aria-hidden="true"></i>{{ plants|length }} plants
+    </span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover plant-table">
+      <colgroup>
+        <col style="width: 25%">
+        <col style="width: 20%">
+        <col style="width: 25%">
+        <col style="width: 20%">
+        {% if edit_mode %}<col style="width: 10%">{% endif %}
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Plant</th>
+          <th>Last watered</th>
+          <th>Watering interval</th>
+          <th>Sensor</th>
+          {% if edit_mode %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for plant in plants %}
+          <tr>
             <td>
-            <div class="d-flex flex-wrap align-items-center gap-1">
-                <a class="btn btn-sm btn-outline-light"
-                href="{% url 'plant_edit' plant.pk %}">Edit</a>
-
-                <form method="post"
-                    action="{% url 'plant_delete' plant.pk %}"
-                    onsubmit="return confirm('Delete this plant?');"
-                    class="mb-0">
-                {% csrf_token %}
-                <button class="btn btn-sm btn-outline-light" type="submit">Delete</button>
-                </form>
-
-                <form method="post"
-                    action="{% url 'plant_assign_device' plant.pk %}"
-                    class="mb-0">
-                {% csrf_token %}
-                {{ plant.device_form }}
-                <button class="btn btn-sm btn-outline-light" type="submit">Change sensor</button>
-                </form>
-          </td>
-        {% endif %}
-      </tr>
-    {% empty %}
-      <tr><td colspan="5">No plants yet.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-
+              <details class="plant-details">
+                <summary>{{ plant.name }}</summary>
+                <p class="mb-0 mt-2">{{ plant.notes|default:"No notes added yet."|linebreaksbr }}</p>
+              </details>
+            </td>
+            <td>{{ plant.last_watered|default:"Not watered yet" }}</td>
+            <td>{{ plant.watering_interval }} days</td>
+            <td>{{ plant.device|default:"Not assigned" }}</td>
+            {% if edit_mode %}
+              <td>
+                <div class="table-actions">
+                  <a class="btn btn-sm btn-outline-light" href="{% url 'plant_edit' plant.pk %}">Edit</a>
+                  <form method="post" action="{% url 'plant_delete' plant.pk %}"
+                        onsubmit="return confirm('Delete this plant?');">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-light" type="submit">Delete</button>
+                  </form>
+                  <form method="post" action="{% url 'plant_assign_device' plant.pk %}">
+                    {% csrf_token %}
+                    {{ plant.device_form }}
+                    <button class="btn btn-sm btn-outline-light" type="submit">Change sensor</button>
+                  </form>
+                </div>
+              </td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{% if edit_mode %}5{% else %}4{% endif %}">
+              <div class="empty-state">
+                <i class="bi bi-flower1" aria-hidden="true"></i>
+                <div class="fw-semibold text-body">Your collection is ready to grow.</div>
+                <div class="mt-1">Add your first plant to start tracking its care.</div>
+                <a class="btn btn-primary btn-sm mt-3" href="{% url 'plant_add' %}">Add your first plant</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 {% endblock %}

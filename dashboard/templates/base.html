@@ -1,90 +1,81 @@
-
 <!doctype html>
 <html lang="en" data-bs-theme="dark">
   <head>
     {% load static %}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
-    <meta name="generator" content="Hugo 0.84.0">
+    <meta name="theme-color" content="#101812">
     <title>{% block title %}Smart Greenhouse{% endblock %}</title>
-
-    <link rel="canonical" href="https://getbootstrap.com/docs/5.0/examples/dashboard/">
-
-    
-
-    <!-- Bootstrap core CSS -->
-<link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
-
-    <!-- Icons -->
-<link href="{% static 'bootstrap_icons/bootstrap-icons.min.css' %}" rel="stylesheet">    
-    <!-- Custom styles for this template -->
-    <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'bootstrap_icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/dashboard.css' %}?v=20261102" rel="stylesheet">
   </head>
-    <body>
-    
-        <!-- Navigation -->
-<header class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-  <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="#">PlantSystem</a>
-  <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-  <input class="form-control form-control-dark w-100 me-4" type="text" placeholder="Search" aria-label="Search">
-  <div class="navbar-nav pe-4">
-    <div class="nav-item text-nowrap">
-        <button id="theme-toggle" class="btn btn-sm theme-toggle-float" type="button" aria-label="Switch to dark mode" title="Switch theme">
-            <i class="bi bi-moon-fill" aria-hidden="true"></i>
-        </button>
-        <button class="btn btn-sm btn-outline-secondary" type="button" id="logout-button">
-          Logout
-        </button>
-    </div>
-  </div>
-</header>
+  <body>
+    <header class="app-topbar">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark"><i class="bi bi-flower1" aria-hidden="true"></i></span>
+        <span>Verdant<span class="brand-muted"> / Greenhouse</span></span>
+      </a>
 
-<div class="container-fluid">
-  <div class="row">
-    <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block sidebar collapse">
-      <div class="position-sticky pt-3">
-        <ul class="nav flex-column">
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
-              <span data-feather="home"></span>
-              Dashboard
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.url_name == 'tasks' %}active{% endif %}" href="#">
-              <span data-feather="clipboard"></span>
-              Tasks
-            </a>
-            </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.url_name == 'plants' %}active{% endif %}" href="{% url 'plants' %}">
-              <span data-feather="feather"></span>
-              Plants
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.url_name == 'controllers' %}active{% endif %}" href="{% url 'controllers' %}">
-              <span data-feather="hard-drive"></span>
-              Controllers
-            </a>
-          </li>
-        </ul>
-    </div>
-</nav>
+      <button class="btn btn-icon d-md-none" type="button" data-bs-toggle="collapse"
+              data-bs-target="#sidebarMenu" aria-controls="sidebarMenu"
+              aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
 
-    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
-    {% block content %}
-    {% endblock %}
-    </main>
+      <div class="topbar-actions">
+        <span class="system-status d-none d-sm-inline-flex">Plant care workspace</span>
+        <button id="theme-toggle" class="btn btn-icon" type="button"
+                aria-label="Switch to light mode" title="Switch theme" aria-pressed="false">
+          <i class="bi bi-sun-fill" aria-hidden="true"></i>
+        </button>
+        <form method="post" action="{% url 'logout' %}" class="mb-0">
+          {% csrf_token %}
+          <button class="btn btn-quiet btn-sm" type="submit">
+            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Sign out
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <aside id="sidebarMenu" class="sidebar collapse d-md-block">
+        <div class="sidebar-inner">
+          <p class="sidebar-label">Workspace</p>
+          <nav class="nav flex-column app-nav" aria-label="Main navigation">
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+               {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}
+               href="{% url 'dashboard' %}">
+              <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Overview</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'plants' or request.resolver_match.url_name == 'plant_add' or request.resolver_match.url_name == 'plant_edit' %}active{% endif %}"
+               {% if request.resolver_match.url_name == 'plants' or request.resolver_match.url_name == 'plant_add' or request.resolver_match.url_name == 'plant_edit' %}aria-current="page"{% endif %}
+               href="{% url 'plants' %}">
+              <i class="bi bi-flower2" aria-hidden="true"></i><span>Plants</span>
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'controllers' or request.resolver_match.url_name == 'controller_add' or request.resolver_match.url_name == 'controller_edit' or request.resolver_match.url_name == 'controller_add_plant' %}active{% endif %}"
+               {% if request.resolver_match.url_name == 'controllers' or request.resolver_match.url_name == 'controller_add' or request.resolver_match.url_name == 'controller_edit' or request.resolver_match.url_name == 'controller_add_plant' %}aria-current="page"{% endif %}
+               href="{% url 'controllers' %}">
+              <i class="bi bi-cpu" aria-hidden="true"></i><span>Controllers</span>
+            </a>
+          </nav>
+
+          <div class="sidebar-note">
+            <span class="sidebar-note-icon"><i class="bi bi-sun" aria-hidden="true"></i></span>
+            <p class="mb-1">A little care goes a long way.</p>
+            <span>Keep your plants thriving.</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="app-main">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
 
     <script src="{% static 'bootstrap/js/bootstrap.bundle.js' %}"></script>
-
     <script src="{% static 'js/chart.min.js' %}"></script>
     <script src="{% static 'bootstrap/js/feather.min.js' %}"></script>
     <script src="{% static 'js/dashboard.js' %}"></script>
-    </body>
+  </body>
 </html>
